@@ -1,0 +1,96 @@
+Screen {
+    align: left top;
+}
+
+Input:focus {
+    border: tall #52753B;
+}
+
+RadioButton.-on > .toggle--button {
+    color: #52753B;
+}
+
+Button {
+    background: #52753B;
+    margin: 0 2;
+    height: auto;
+}
+
+Button.-primary {
+    border: hkey #52753B;
+}
+
+Button.-primary:hover {
+    border: hkey #8BC34A;
+}
+
+Button:focus {
+    border: hkey #8BC34A;
+}
+
+OutputChooser,
+InputChooser {
+    height: 7;
+    width: 1fr;
+    align: left middle;
+}
+
+.button-container {
+    width: auto;
+    height: 1fr;
+    align: center middle;
+}
+
+FormatPicker {
+    height: auto;
+    width: 1fr;
+}
+
+RadioSet {
+    layout: horizontal;
+    width: auto;
+    height: 3;
+    border: tall $border-blurred;
+}
+
+RadioSet:focus,
+RadioSet:focus-within {
+    border: tall #52753B !important;
+}
+
+DesiredWidth {
+    height: 3;
+    width: 1fr;
+    align: left middle;
+    margin: 1 2;
+}
+
+#desired-width {
+    width: 12;
+}
+
+DesiredWidth Label {
+    width: auto;
+    height: 3;
+    content-align: left middle;
+}
+
+FilePathLabel {
+    background: #130B0B;
+    margin: 0 2;
+    padding: 1;
+    width: 1fr;
+    height: 1fr;
+    border: #52753B;
+}
+
+FilePathLabel Label {
+    width: 1fr;
+    height: 1fr;
+    content-align: left middle;
+}
+
+#run {
+    margin: 1;
+    width: 1fr;
+}

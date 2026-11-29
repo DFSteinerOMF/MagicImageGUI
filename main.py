@@ -1,9 +1,7 @@
-from asyncio import sleep, wait
+from asyncio import sleep
 
 from wand.image import Image
-from wand.display import display
 
-from datetime import datetime
 from pathlib import Path
 
 from textual import work, on
@@ -23,6 +21,11 @@ class FileOperation(ModalScreen):
             self.done = done
             self.total = total
 
+    class FilesFound(Message):
+        def __init__(self, files: list[Path]) -> None:
+            super().__init__()
+            self.files = files
+
     def __init__(self, inputPath, outputPath, extension, desiredWidth):
         self.inputPath = inputPath
         self.outputPath = outputPath
@@ -41,15 +44,18 @@ class FileOperation(ModalScreen):
         yield Label("Total: " + str(self.totalFiles), id="total-files")
 
     def on_mount(self):
-        files = [
-                    path
-                    for path in Path(self.inputPath).rglob("*")
-                    if path.is_file() and path.suffix.lower() in self.extensions
-                ]
-        self.totalFiles = len(files)
-        self.files = files
-        self.query_one("#total-files").update("Total: " + str(self.totalFiles))
+        self.scan_files()
         self.start()
+
+    @work(thread=True)
+    def scan_files(self) -> None:
+        files = [
+            path
+            for path in Path(self.inputPath).rglob("*")
+            if path.is_file()
+            and path.suffix.lower() in self.extensions
+        ]
+        self.post_message(self.FilesFound(files))
 
     def start(self):
         self.process_files()
@@ -62,15 +68,15 @@ class FileOperation(ModalScreen):
 
         for f in self.files:
             with Image(filename=str(f)) as img:
-                output_file = output_dir / f"{f.stem}_resized{f.suffix}"
+                output_file = output_dir / f"{f.stem}_resized{"." + self.extension}"
                 if img.width > desired_width:
                     img.transform(resize=f"{desired_width}x")
+                img.format = self.extension
                 img.compression_quality = 90
                 img.save(filename=str(output_file))
             self.filesDone += 1
             self.post_message(self.Progress(self.filesDone, self.totalFiles))
             if self.filesDone == self.totalFiles:
-                sleep(1)
                 self.dismiss()
 
     @on(Progress)
@@ -79,39 +85,17 @@ class FileOperation(ModalScreen):
             f"Processed: {event.done} / {event.total}"
         )
 
+    @on(FilesFound)
+    def on_files_found(self, event: FilesFound) -> None:
+        self.files = event.files
+        self.totalFiles = len(self.files)
+        self.query_one("#total-files", Label).update(
+            f"Total: {self.totalFiles}"
+        )
+        self.start()
+
 class MagickGUI(App):
-    CSS = """
-    Screen { align: left top; }
-
-    Input:focus {
-        border: tall #52753B;
-    }
-
-    RadioButton.-on > .toggle--button {
-        color: #52753B;
-    }
-
-    Button {
-        background: #52753B;
-    }
-
-    Button.-primary {
-        border: hkey #52753B;
-    }
-
-    Button.-primary:hover {
-        border: hkey #8BC34A;
-    }
-
-    Button:focus {
-        border: hkey #8BC34A;
-    }
-
-    #run {
-        margin: 1;
-        width: 1fr;
-    }
-    """
+    CSS_PATH = "main.tcss"
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -134,24 +118,6 @@ class MagickGUI(App):
 
 class OutputChooser(Horizontal):
 
-    DEFAULT_CSS = """
-        OutputChooser {
-            height: 7;
-            width: 1fr;
-            align: left middle;
-        }
-
-        Button {
-            margin: 0 2;
-            height: auto;
-        }
-
-        .button-container {
-            width: auto;
-            height: 1fr;
-            align: center middle;
-        }
-    """
     def compose(self) -> ComposeResult:
         yield FilePathLabel(False, id="output-path")
         with Vertical(classes="button-container"):
@@ -171,24 +137,6 @@ class OutputChooser(Horizontal):
 
 class InputChooser(Horizontal):
 
-    DEFAULT_CSS = """
-        InputChooser {
-            height: 7;
-            width: 1fr;
-            align: left middle;
-        }
-
-        Button {
-            margin: 0 2;
-            height: auto;
-        }
-
-        .button-container {
-            width: auto;
-            height: 1fr;
-            align: center middle;
-        }
-    """
     def compose(self) -> ComposeResult:
         yield FilePathLabel(True, id="input-path")
         with Vertical(classes="button-container"):
@@ -212,27 +160,6 @@ class FormatPicker(Horizontal):
         self.value = "jpg"
         super().__init__()
 
-    DEFAULT_CSS = """
-        FormatPicker {
-            height: auto;
-            width: 1fr;
-        }
-
-        RadioSet {
-            layout: horizontal;
-            width: auto;
-            height: 3;
-            border: tall $border-blurred;
-        }
-
-        RadioSet:focus {
-            border: tall #52753B !important;
-        }
-
-        RadioSet:focus-within {
-            border: tall #52753B !important;
-        }
-    """
     def compose(self) -> ComposeResult:
             with RadioSet():
                 yield RadioButton("JPG", value=True, id="jpg")
@@ -244,25 +171,6 @@ class FormatPicker(Horizontal):
         self.value = selected.id
 
 class DesiredWidth(Horizontal):
-
-    DEFAULT_CSS = """
-        DesiredWidth {
-            height: 3;
-            width: 1fr;
-            align: left middle;
-            margin: 1 2;
-        }
-
-        #desired-width {
-            width: 12;
-        }
-
-        DesiredWidth Label {
-            width: auto;
-            height: 3;
-            content-align: left middle;
-        }
-    """
 
     def compose(self) -> ComposeResult:
         yield Label("Desired Width: ")
@@ -278,23 +186,6 @@ class FilePathLabel(Horizontal):
     def __init__(self, is_input: bool, id: str = None):
         self.is_input = is_input
         super().__init__(id=id)
-
-    DEFAULT_CSS = """
-            FilePathLabel {
-                background: #130B0B;
-                margin: 0 2;
-                padding: 1;
-                width: 1fr;
-                height: 1fr;
-                border: #52753B;
-            }
-
-            FilePathLabel Label {
-                width: 1fr;
-                height: 1fr;
-                content-align: left middle;
-            }
-        """
 
     def compose(self) -> ComposeResult:
         yield Input("", id="path")

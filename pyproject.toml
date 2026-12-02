@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "magick-simple-gui"
+version = "0.1.0"
+description = "Textual GUI for batch image resizing with ImageMagick"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "textual",
+    "Wand",
+    "textual-fspicker",
+]
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]

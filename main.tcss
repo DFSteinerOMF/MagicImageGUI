@@ -67,12 +67,56 @@ DesiredWidth {
 
 #desired-width {
     width: 12;
+    height: 3;
 }
 
-DesiredWidth Label {
-    width: auto;
+DesiredWidth > Label,
+#desired-width {
     height: 3;
     content-align: left middle;
+}
+
+#desired-width.-invalid {
+    color: $error;
+}
+
+#desired-width.-invalid:focus {
+    color: $error;
+    border: tall $error;
+}
+
+#error-width {
+    margin: 0 1;
+    color: $error;
+}
+
+FileErrorScreen,
+NoFilesFound {
+    align: center middle;
+}
+
+.modal-content {
+    width: 1fr;
+    height: auto;
+}
+
+.modal-content > Label {
+    width: 1fr;
+    height: auto;
+    margin: 1 2;
+    content-align: center middle;
+}
+
+.modal-button-row {
+    width: 1fr;
+    height: auto;
+    align: center middle;
+}
+
+.modal-button-row > Button {
+    width: auto;
+    margin: 1 2;
+    content-align: center middle;
 }
 
 FilePathLabel {

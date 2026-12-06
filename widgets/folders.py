@@ -59,3 +59,22 @@ class FilePathLabel(Horizontal):
             self.border_title = "Input Folder"
         else:
             self.border_title = "Output Folder"
+    @on(Input.Changed)
+    def validate(self, event: Input.Changed) -> None:
+        path_input:Input = self.query_one("#path")
+        path_str:str = path_input.value
+        input_str_valid = self.user_input_valid(path_str)
+        if self.is_input:
+            self.app.input_valid = input_str_valid
+        else:
+            self.app.output_valid = input_str_valid
+        self.app.set_button_state()
+
+    def user_input_valid(self, str_path:str) -> bool:
+        value = str_path.strip()
+        if not value:
+            return False
+        path = Path(value).expanduser()
+        return path.is_dir()
+
+        

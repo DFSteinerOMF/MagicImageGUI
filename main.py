@@ -1,4 +1,4 @@
 from app import MagickGUI
 
 if __name__ == "__main__":
-    MagickGUI().run()
+    MagickGUI(width_valid=True).run()

@@ -11,6 +11,12 @@ from widgets import DesiredWidth, FormatPicker, InputChooser, OutputChooser
 class MagickGUI(App):
     CSS_PATH = "main.tcss"
 
+    def __init__(self, driver_class = None, css_path = None, watch_css = False, ansi_color = None, input_valid:bool = False, output_valid: bool = False, width_valid = True):
+        self.input_valid = input_valid
+        self.output_valid = output_valid
+        self.width_valid = width_valid
+        super().__init__(driver_class, css_path, watch_css, ansi_color)
+
     def compose(self) -> ComposeResult:
         yield Header()
         yield InputChooser()
@@ -34,3 +40,10 @@ class MagickGUI(App):
     def on_file_error(self, event: FileErrorMessage) -> None:
         self.pop_screen()
         self.push_screen(FileErrorScreen(event.errorstr))
+
+    def set_button_state(self) -> None:
+        btn = self.query_one("#run")
+        if (self.input_valid and self.output_valid and self.width_valid):
+            btn.disabled = False
+        else:
+            btn.disabled = True

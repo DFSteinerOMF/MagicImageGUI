@@ -24,14 +24,14 @@ class DesiredWidth(Horizontal):
     @on(Input.Changed)
     def validate(self, event: Input.Changed) -> None:
         error = self.query_one("#error-width")
-        run_button = self.app.query_one("#run")
         self.query_one("#desired-width")
         if not event.value or int(event.value) < 1:
             error.update("Must be greater than 0")
-            run_button.disabled = True
+            self.app.width_valid = False
         else:
             error.update("")
-            run_button.disabled = False
+            self.app.width_valid = True
+        self.app.set_button_state()
 
 class FormatPicker(Horizontal):
 

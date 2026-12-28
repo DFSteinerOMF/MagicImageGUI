@@ -15,7 +15,11 @@ dependencies = [
 ]
 
 [tool.setuptools]
-py-modules = ["main"]
+py-modules = ["main", "app", "messages"]
+packages = ["screens", "widgets", "serivces"]
+
+[tool.setuptools.package-data]
+screens = ["main.tcss"]
 
 [dependency-groups]
 dev = [

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from textual import on
 from textual.app import App, ComposeResult
 from textual.widgets import Button, Footer, Header, Input
@@ -9,7 +11,7 @@ from widgets import DesiredWidth, FormatPicker, InputChooser, OutputChooser
 
 
 class MagickGUI(App):
-    CSS_PATH = "main.tcss"
+    CSS_PATH = Path(__file__).parent / "screens" / "main.tcss"
 
     def __init__(self, driver_class = None, css_path = None, watch_css = False, ansi_color = None, input_valid:bool = False, output_valid: bool = False, width_valid = True):
         self.input_valid = input_valid

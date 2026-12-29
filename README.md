@@ -41,8 +41,10 @@ sudo dnf install python3 ImageMagick ImageMagick-devel
 ### Arch Linux
 
 ```bash
-sudo pacman -S python imagemagick
+sudo pacman -S --needed python imagemagick
 ```
+
+The `python` package includes the `venv` module. Use `python -m venv .venv` when creating the virtual environment (see [Run](#run) section)
 
 Verify ImageMagick:
 
@@ -71,11 +73,13 @@ ImageMagick installs the required DLLs, including MagickWand and MagickCore. The
 
 ## Dependencies
 
-This project uses `pyproject.toml` and `uv.lock`. Install `uv`, then run:
+This project uses `pyproject.toml` and `uv.lock`. [Install uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
 ```powershell
 uv sync
 ```
+
+Then follow the [Run](#run) instructions.
 
 Without `uv`, install the runtime packages manually:
 
@@ -85,16 +89,33 @@ pip install textual Wand textual-fspicker
 
 ## Run
 
+### Linux or macOS
+
+From the project directory:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python main.py
+```
+
+### Windows
+
 From the project directory:
 
 ```powershell
-uv run python main.py
+py -m venv .venv
+.venv\Scripts\activate
+python -m pip install -e .
+python main.py
 ```
 
-If dependencies are already installed, this also works:
+Alternatively, with `uv`:
 
 ```powershell
-python main.py
+uv sync
+uv run python main.py
 ```
 
 If `magick` works but Wand reports a missing DLL or shared library, restart the terminal after changing `PATH`, then verify `magick -version` again.

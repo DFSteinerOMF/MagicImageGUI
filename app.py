@@ -30,10 +30,10 @@ class MagickGUI(App):
 
     def on_button_pressed(self, event) -> None:
         if event.button.id == "run":
-            inputPath = self.query_one("#input-path").query_one(Input).value
-            outputPath = self.query_one("#output-path").query_one(Input).value
+            inputPath = self.query_one("#input-path").query_one("#path", Input).value
+            outputPath = self.query_one("#output-path").query_one("#path", Input).value
             ext = self.query_one(FormatPicker).value
-            desiredWidth = self.query_one("#desired-width").value
+            desiredWidth = self.query_one("#desired-width", Input).value
 
             modal = FileOperation(inputPath, outputPath, ext, desiredWidth)
             self.push_screen(modal)

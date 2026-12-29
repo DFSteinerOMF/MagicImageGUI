@@ -4,6 +4,11 @@ from textual.containers import Horizontal
 from textual.validation import Number
 from textual.widgets import Input, Label, RadioButton, RadioSet
 
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from app import MagickGUI
+
 
 class DesiredWidth(Horizontal):
 
@@ -23,15 +28,16 @@ class DesiredWidth(Horizontal):
 
     @on(Input.Changed)
     def validate(self, event: Input.Changed) -> None:
-        error = self.query_one("#error-width")
+        error = self.query_one("#error-width", Label)
         self.query_one("#desired-width")
+        app = cast("MagickGUI", self.app)
         if not event.value or int(event.value) < 1:
             error.update("Must be greater than 0")
-            self.app.width_valid = False
+            app.width_valid = False
         else:
             error.update("")
-            self.app.width_valid = True
-        self.app.set_button_state()
+            app.width_valid = True
+        app.set_button_state()
 
 class FormatPicker(Horizontal):
 

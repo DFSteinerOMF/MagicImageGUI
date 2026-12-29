@@ -1,10 +1,14 @@
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 from textual import on, work
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Input
 from textual_fspicker import SelectDirectory
+
+if TYPE_CHECKING:
+    from app import MagickGUI
 
 
 class InputChooser(Horizontal):
@@ -18,13 +22,13 @@ class InputChooser(Horizontal):
     @work
     async def pick_a_directory(self) -> None:
         filepath = self.query_one("#input-path")
-        current_loc = filepath.query_one(Input).value
+        current_loc = filepath.query_one("#path", Input).value
         location = current_loc if current_loc else Path.home()
         if opened := await self.app.push_screen_wait(
             SelectDirectory(location=location)
         ):
             filepath = self.query_one("#input-path")
-            filepath.query_one(Input).value = str(opened)
+            filepath.query_one("#path", Input).value = str(opened)
 
 class OutputChooser(Horizontal):
 
@@ -37,13 +41,13 @@ class OutputChooser(Horizontal):
     @work
     async def pick_a_directory(self) -> None:
         filepath = self.query_one("#output-path")
-        current_loc = filepath.query_one(Input).value
+        current_loc = filepath.query_one("#path", Input).value
         location = current_loc if current_loc else Path.home()
         if opened := await self.app.push_screen_wait(
             SelectDirectory(location=location)
         ):
             filepath = self.query_one("#output-path")
-            filepath.query_one(Input).value = str(opened)
+            filepath.query_one("#path", Input).value = str(opened)
 
 class FilePathLabel(Horizontal):
 
@@ -61,14 +65,15 @@ class FilePathLabel(Horizontal):
             self.border_title = "Output Folder"
     @on(Input.Changed)
     def validate(self, event: Input.Changed) -> None:
-        path_input:Input = self.query_one("#path")
+        path_input = self.query_one("#path", Input)
         path_str:str = path_input.value
         input_str_valid = self.user_input_valid(path_str)
+        app = cast("MagickGUI", self.app)
         if self.is_input:
-            self.app.input_valid = input_str_valid
+            app.input_valid = input_str_valid
         else:
-            self.app.output_valid = input_str_valid
-        self.app.set_button_state()
+            app.output_valid = input_str_valid
+        app.set_button_state()
 
     def user_input_valid(self, str_path:str) -> bool:
         value = str_path.strip()
